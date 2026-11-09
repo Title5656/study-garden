@@ -308,23 +308,33 @@ body[data-chapter] .reader-course { background: transparent; border: 0; padding:
   .reader-pager {
     position: fixed;
     z-index: 19;
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    inset-inline: 12px;
+    bottom: 0;
+    inset-inline: 0;
     width: auto;
-    max-width: 820px;
+    max-width: none;
     margin-inline: auto;
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: 5px;
-    padding: 8px;
-    border: 1px solid var(--line);
-    border-radius: 16px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 320px) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 8px;
+    padding: 8px max(8px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
     background: var(--paper);
     box-shadow: 0 6px 24px #10182830;
   }
-  .reader-chapter-links, .reader-topic-links {
-    display: contents;
+  .reader-topic-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .reader-pager :is(.reader-previous-chapter, .reader-next-chapter) {
+    width: 156px;
+    max-width: 100%;
+  }
+  .reader-next-chapter {
+    justify-self: end;
   }
   .reader-pager .btn {
     display: grid;
@@ -336,6 +346,14 @@ body[data-chapter] .reader-course { background: transparent; border: 0; padding:
     line-height: 1.35;
     text-align: center;
     white-space: normal;
+  }
+  .reader-pager .btn[aria-disabled="true"] {
+    opacity: .35;
+    cursor: not-allowed;
+    background: var(--paper);
+    color: var(--ink);
+    border-color: var(--line);
+    transform: none;
   }
   body[data-chapter] .lesson-content {
     padding: 30px 32px 8px;
@@ -415,17 +433,15 @@ body[data-chapter] .reader-course { background: transparent; border: 0; padding:
   }
 }
 @media screen and (max-width: 650px) {
-  html:has(.reader-ready) {
-    --reader-dock-clearance: calc(126px + env(safe-area-inset-bottom));
-  }
   .reader-pager {
-    grid-auto-flow: row;
-  }
-  .reader-chapter-links, .reader-topic-links {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 5px;
+  }
+  .reader-topic-links {
+    display: contents;
+  }
+  .reader-pager .btn {
+    font-size: .7rem;
   }
 }
 .lesson-glossary { margin: 20px 0; }

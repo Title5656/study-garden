@@ -297,8 +297,19 @@
   article.prepend(toolbar, position);
   const pager = element("nav", "reader-pager");
   pager.setAttribute("aria-label", "การนำทางบทเรียน");
-  const chapterLinks = element("div", "reader-chapter-links");
   const topicLinks = element("div", "reader-topic-links");
+  function setDestination(link, href) {
+    link.setAttribute("aria-disabled", String(!href));
+    if (href) {
+      link.href = href;
+      link.removeAttribute("tabindex");
+      link.removeAttribute("role");
+    } else {
+      link.removeAttribute("href");
+      link.setAttribute("role", "link");
+      link.tabIndex = -1;
+    }
+  }
   const previous = element("a", "btn", "← หัวข้อก่อนหน้า");
   previous.dataset.readerPrevious = "";
   const next = element("a", "btn primary", "หัวข้อถัดไป →");
@@ -309,16 +320,11 @@
   const chapterDestinations = [...(chapterEnd?.querySelectorAll('a[href^="chapter-"]') || [])];
   const previousChapter = chapterDestinations.find(link => link.pathname < location.pathname);
   const nextChapter = chapterDestinations.find(link => link.pathname > location.pathname);
-  const previousChapterLink = element("a", "btn", "← บทก่อนหน้า");
-  previousChapterLink.href = previousChapter?.href || back.href;
-  previousChapterLink.hidden = !previousChapter;
-  const catalogLink = element("a", "btn", "รายการบทเรียน");
-  catalogLink.href = back.href;
-  const nextChapterLink = element("a", "btn", "บทถัดไป →");
-  nextChapterLink.href = nextChapter?.href || back.href;
-  nextChapterLink.hidden = !nextChapter;
-  chapterLinks.append(previousChapterLink, catalogLink, nextChapterLink);
-  pager.append(chapterLinks, topicLinks);
+  const previousChapterLink = element("a", "btn reader-previous-chapter", "← บทก่อนหน้า");
+  setDestination(previousChapterLink, previousChapter?.href);
+  const nextChapterLink = element("a", "btn reader-next-chapter", "บทถัดไป →");
+  setDestination(nextChapterLink, nextChapter?.href);
+  pager.append(previousChapterLink, topicLinks, nextChapterLink);
   article.append(pager);
   let current;
   function show(topic, focus = false) {
@@ -339,12 +345,9 @@
     });
     positionText.textContent = `${activeCategories.find(group => group.id === topic.category).label} / หัวข้อ ${topic.index + 1} จาก ${topics.length}`;
     positionFill.style.width = `${(topic.index + 1) / topics.length * 100}%`;
-    previous.hidden = topic.index === 0;
-    previous.href = "#" + (topics[topic.index - 1]?.id || topic.id);
-    next.hidden = atEnd;
-    next.href = "#" + (topics[topic.index + 1]?.id || topic.id);
+    setDestination(previous, topic.index > 0 ? "#" + topics[topic.index - 1].id : null);
+    setDestination(next, !atEnd ? "#" + topics[topic.index + 1].id : null);
     nextChapterLink.toggleAttribute("data-complete-chapter", atEnd && !!nextChapter);
-    catalogLink.toggleAttribute("data-complete-chapter", atEnd && !nextChapter);
     if (focus) {
       closeMenu();
       const heading = topic.section.querySelector("h2");

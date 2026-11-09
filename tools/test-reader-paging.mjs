@@ -29,7 +29,9 @@ try {
       assert.ok(ids.length > 1);
       assert.equal(await page.locator('.lesson-content > .lesson-section:visible').count(), 1, `${width}px ${path}: show one topic on entry`);
       assert.ok(await sections.first().isVisible());
-      assert.equal(await page.locator('[data-reader-previous]').isVisible(), false);
+      assert.equal(await page.locator('[data-reader-previous]').isVisible(), true);
+      assert.equal(await page.locator('[data-reader-previous]').isDisabled(), true);
+      assert.equal(await page.locator('[data-reader-previous]').getAttribute('href'), null);
       assert.equal(await page.locator('.chapter-end').isVisible(), false);
       await page.locator('[data-reader-next]').click();
       assert.ok(await sections.nth(1).isVisible());
@@ -45,7 +47,9 @@ try {
       await page.goto(base + path + '#' + ids.at(-1));
       assert.ok(await sections.last().isVisible(), `${path}: direct link opens topic`);
       assert.equal(await page.locator('.chapter-end').isVisible(), false, 'the static navigation stays in the no-JS fallback');
-      assert.equal(await page.locator('[data-reader-next]').isVisible(), false, 'the last topic has no next topic');
+      assert.equal(await page.locator('[data-reader-next]').isVisible(), true, 'the last topic keeps the next button visible');
+      assert.equal(await page.locator('[data-reader-next]').isDisabled(), true, 'the last topic cannot advance');
+      assert.equal(await page.locator('[data-reader-next]').getAttribute('href'), null);
       assert.ok(await page.locator('[data-mark-read]').isVisible());
       await page.locator('.reader-category[data-reader-category="learn"]').click();
       assert.ok(await sections.first().isVisible());
@@ -56,6 +60,15 @@ try {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${path}: no horizontal overflow`);
       const dock = page.locator('.reader-pager');
       const beforeScroll = await dock.boundingBox();
+      assert.equal(await dock.locator('.btn').count(), 4, 'only chapter and topic navigation remain');
+      assert.ok(beforeScroll.x <= 1 && beforeScroll.width >= width - 1, 'navigation spans the viewport');
+      const buttons = await dock.locator('.btn').evaluateAll(nodes => nodes.map(node => {
+        const { x, y, width, height } = node.getBoundingClientRect();
+        return { text: node.textContent, x, y, width, height };
+      }));
+      assert.deepEqual(buttons.map(button => button.text), ['← บทก่อนหน้า', '← หัวข้อก่อนหน้า', 'หัวข้อถัดไป →', 'บทถัดไป →']);
+      assert.ok(buttons.every(button => Math.abs(button.y - buttons[0].y) < 1), 'all buttons stay on one row');
+      assert.ok(Math.abs((buttons[1].x + buttons[2].x + buttons[2].width) / 2 - width / 2) < 1, 'topics stay centered');
       assert.ok(beforeScroll.y + beforeScroll.height <= 900, `${path}: navigation is in the viewport`);
       await page.evaluate(() => window.scrollTo({top: document.documentElement.scrollHeight, behavior: 'instant'}));
       await settle(page);
