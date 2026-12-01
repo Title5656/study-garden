@@ -8,12 +8,12 @@ const home = readFileSync(resolve(root, 'index.html'), 'utf8');
 assert.match(home, /subjects\/itds261\/index\.html/, 'New course must be reachable from the home page');
 const context = { window: {} };
 vm.createContext(context);
-for (const name of ['content', 'ecommerce-content', 'software-content', 'thermo-content', 'itds211-content']) {
+for (const name of ['content', 'software-content', 'thermo-content', 'itds211-content']) {
   vm.runInContext(readFileSync(resolve(root, `assets/${name}.js`), 'utf8'), context);
 }
 const courses = context.window.StudyContent;
 assert.equal(Object.keys(courses.itds261).length, 13);
-assert.equal(Object.values(courses).reduce((n, course) => n + Object.keys(course).length, 0), 52);
+assert.equal(Object.values(courses).reduce((n, course) => n + Object.keys(course).length, 0), 42);
 let figures = 0;
 for (const [course, chapters] of Object.entries(courses)) {
   for (const [id, data] of Object.entries(chapters)) {
@@ -74,4 +74,4 @@ for (const file of [resolve(root, 'index.html'), ...walk(resolve(root, 'subjects
   }
   for (const tag of html.matchAll(/<img\b[^>]*>/g)) assert.match(tag[0], /\balt="[^"]*"/, `${file}: image needs alt`);
 }
-console.log(`PASS: 5 courses, 52 chapters, 520 questions, ${figures} learning figures, 23 ITDS261 + 12 ITDS211 source files, ${links} local references.`);
+console.log(`PASS: 4 courses, 42 chapters, 420 questions, ${figures} learning figures, 23 ITDS261 + 12 ITDS211 source files, ${links} local references.`);

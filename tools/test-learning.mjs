@@ -37,7 +37,7 @@ try {
  await test('Home search exposes ITDS261, course index exposes two exam folders',async()=>{
   const page=await newPage({viewport:{width:1440,height:1000}});
   await page.goto(base+'/index.html');
-  assert.equal(await page.locator('.subject-folder').count(),5);
+  assert.equal(await page.locator('.subject-folder').count(),4);
   await page.locator('#subject-search').fill('ITDS261');
   assert.equal(await page.locator('.subject-folder:visible').count(),1);
   await page.locator('.subject-folder:visible').click();
@@ -49,7 +49,7 @@ try {
  });
  for(const width of [1440,390]) await test(`${width}px: every chapter topic, visual, and local image`,async()=>{
   const page=await newPage({viewport:{width,height:1000},reducedMotion:'reduce'});
-  for(const course of ['itds241','itds294','itds261']) {
+  for(const course of ['itds241','itds261']) {
    for(const filename of (await readdir(resolve(root,'subjects',course))).filter(f=>/^chapter-.*\.html$/.test(f))) {
     await page.goto(`${base}/subjects/${course}/${filename}`);
     await page.evaluate(()=>{document.querySelectorAll('img').forEach(i=>i.loading='eager');});

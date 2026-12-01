@@ -85,12 +85,12 @@ try {
     console.log(`PASS: ${variant} availability, inert links, status, search, 6 theme/viewport combinations, available course navigation`);
   }
   await page.goto(base);
-  assert.equal(await page.locator('.subject-grid a.subject-folder[href]').count(), 5, 'All five current courses stay available');
+  assert.equal(await page.locator('.subject-grid a.subject-folder[href]').count(), 4, 'All four current courses stay available');
   assert.equal(await page.locator('.course-status').count(), 0);
   const noJS = await browser.newContext({ javaScriptEnabled: false });
   const staticPage = await useLocalFiles(await noJS.newPage(), root);
   await staticPage.goto(base);
-  assert.equal(await staticPage.locator('a.subject-folder[href]').count(), 5);
+  assert.equal(await staticPage.locator('a.subject-folder[href]').count(), 4);
   await staticPage.locator('a.subject-folder').first().click();
   assert.match(staticPage.url(), /subjects\/itds241\/index\.html$/);
   // Authors use non-link markup from the outset for unpublished courses.

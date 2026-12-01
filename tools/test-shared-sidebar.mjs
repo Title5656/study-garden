@@ -28,7 +28,7 @@ try {
     await page.addInitScript(value => localStorage.setItem('study-garden:theme', JSON.stringify(value)), theme);
     await page.goto(base + 'itds241/chapter-13.html');
     const reference = await appearance(page);
-    for (const subject of ['itds241', 'itds211', 'itds261', 'itds294']) {
+    for (const subject of ['itds241', 'itds211', 'itds261']) {
       for (const file of (await readdir(new URL(`../subjects/${subject}/`, import.meta.url))).filter(file => /^chapter-\d+\.html$/.test(file))) {
         const path = subject + '/' + file;
         if (process.env.STUDY_GARDEN_FAIL_FAST && path !== 'itds241/chapter-09.html') continue;

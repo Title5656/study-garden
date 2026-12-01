@@ -108,7 +108,7 @@ try {
   await page.goto(base + '/index.html');
   assert.equal(await page.locator('[data-course-read-count="thermo-chemical"]').innerText(), '9');
   assert.equal(await page.locator('[data-read-count]').innerText(), '9');
-  for (const course of ['itds241', 'itds261', 'itds294']) assert.equal(await page.locator(`[data-course-read-count="${course}"]`).innerText(), '0');
+  for (const course of ['itds241', 'itds261']) assert.equal(await page.locator(`[data-course-read-count="${course}"]`).innerText(), '0');
   assert.deepEqual(errors, [], 'No browser runtime errors');
   assert.deepEqual(missing, [], 'No missing local assets or invalid project paths');
   console.log(`PASS: ${topics} topic checks / ${labs} lab checks / ${quizzes} quiz and flashcard flows / persisted independent course progress.`);

@@ -6,7 +6,7 @@ const { chromium } = await import(process.env.STUDY_GARDEN_PLAYWRIGHT || 'playwr
 const root = fileURLToPath(new URL('../', import.meta.url));
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const errors = [];
-const paths = ['itds241/chapter-09', 'itds241/chapter-10', 'itds241/chapter-13', 'itds211/chapter-01', 'itds261/chapter-01', 'itds294/chapter-01'];
+const paths = ['itds241/chapter-09', 'itds241/chapter-10', 'itds241/chapter-13', 'itds211/chapter-01', 'itds261/chapter-01'];
 try {
   const page = await useLocalFiles(await browser.newPage({ reducedMotion: 'reduce' }), root);
   page.on('pageerror', error => errors.push(error.message));

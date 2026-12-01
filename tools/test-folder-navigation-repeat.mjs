@@ -63,8 +63,8 @@ try {
   const traces = [];
   for (const [index, selector, action] of [
     [0, '.subject-folder', 'click'], [0, '.folder-key', 'click'], [0, '.folder-caption a', 'keyboard'],
-    [1, '.subject-folder', 'click'], [1, '.folder-caption a', 'click'], [1, '.subject-folder', 'keyboard'],
-    [0, '.subject-folder', 'click'], [1, '.folder-key', 'click'],
+    [2, '.subject-folder', 'click'], [2, '.folder-caption a', 'click'], [2, '.subject-folder', 'keyboard'],
+    [0, '.subject-folder', 'click'], [2, '.folder-key', 'click'],
   ]) {
     const link = page.locator('.folder-card').nth(index).locator(selector);
     if (action === 'keyboard') { await link.focus(); await page.keyboard.press('Enter'); }
@@ -76,7 +76,7 @@ try {
     await page.goBack({ waitUntil: 'commit' });
     assert.equal(await page.evaluate(() => window.__restored), true, 'Return through actual BFCache');
     assert.equal(await page.locator('body.folder-navigating, .is-navigating, .folder-card[aria-disabled], .folder-card[aria-busy]').count(), 0);
-    assert.equal(await page.locator('.folder-meta').first().textContent(), '5 บทเรียน · บทที่ 6–10');
+    assert.equal(await page.locator('.folder-meta').first().textContent(), '8 บทเรียน · JavaScript → Web Services');
   }
   if (output) { await mkdir(output, { recursive: true }); await writeFile(resolve(output, 'repeat-navigation.json'), JSON.stringify({ traces, requests: [...requests] }, null, 2)); }
   assert.ok(traces.every(trace => trace.activeAtClick), 'No activation handler is lost after Back');
@@ -94,15 +94,15 @@ try {
   assert.equal(page.url(), base + '/index.html', 'Reset cancels the queued navigation');
   assert.equal(await page.locator('body.folder-navigating, .is-navigating').count(), 0);
   await page.evaluate(() => {
-    document.querySelectorAll('.subject-folder')[1].click();
+    document.querySelector('.subject-folder[href="subjects/itds261/index.html"]').click();
     // The initial pageshow may arrive after an early click when images are slow.
     window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: false }));
   });
   await page.waitForURL('**/subjects/itds261/index.html', { timeout: 1500 });
   await page.goBack({ waitUntil: 'commit' });
-  await page.locator('.subject-folder').nth(2).click();
-  await page.waitForURL('**/subjects/itds294/index.html');
-  assert.equal(new URL(page.url()).pathname, '/subjects/itds294/index.html', 'Next activation cannot reuse a canceled destination');
+  await page.locator('.subject-folder[href="subjects/itds211/index.html"]').click();
+  await page.waitForURL('**/subjects/itds211/index.html');
+  assert.equal(new URL(page.url()).pathname, '/subjects/itds211/index.html', 'Next activation cannot reuse a canceled destination');
   for (const becomesHidden of [false, true]) {
     const background = await browser.newPage();
     background.on('pageerror', error => errors.push(error.message));
